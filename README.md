@@ -16,7 +16,7 @@ This repository is a base pack: the open method in [METHOD.md](METHOD.md), plus 
 [METHOD.md](METHOD.md) is a step-by-step method you can run with your own tools, with checkable acceptance criteria and what each check does and does not prove.
 
 ## Utensils
-Empty templates and checks for the files the method names. Every check exits 0 on pass and 1 on fail with one reason line.
+Empty templates and checks for the files the method names. Each check prints PASS, FAIL or SKIP and exits 1 only on FAIL. SKIP means the record is still the empty template, so nothing was verified; an empty log while records exist is a FAIL. Dates must be real calendar dates, hashes 64 lowercase hex, and every path must resolve (symlinks followed) to a file inside the repository. Checks read records only: they do not run tests, fetch served copies or prove a record is true. `checks/lib/common.sh` holds the shared functions (not run on its own). Needs `sh`, `awk`, `realpath` and `python3` (JSON checks).
 
 - `clauses.tsv`: one row per clause (identifier, keyword, level, classification reason, specification version).
 - `tests/`: one test file per clause group, each test naming its clause identifier.
@@ -26,11 +26,11 @@ Empty templates and checks for the files the method names. Every check exits 0 o
 - `defects.tsv`: failing mandatory clauses, with owner and status.
 - `gaps.tsv`: clauses with no test, with owner and reason.
 - `published/`: the published results, each with its three versions and commit.
-- `checks/check-clauses.sh`: fails a clause row with a blank identifier, level, classification reason or specification version.
-- `checks/check-clause-test-map.sh`: fails a mandatory clause that has neither a test naming it nor a gap row.
-- `checks/check-fail-first.sh`: fails a planted wrong implementation that names no failure type.
-- `checks/check-suite-pass.sh`: fails a run record that names no versions or no commit.
-- `checks/check-interop.sh`: fails an interoperability record that names no parties or lacks the two-sided verification line.
+- `checks/check-clauses.sh`: each clause row needs a unique identifier, a level from the allowed set, a keyword from the allowed set (or blank), a classification reason and a specification version. No rows: SKIP.
+- `checks/check-clause-test-map.sh`: each test names its test and exactly one `clause:` that exists in clauses.tsv; each mandatory clause needs a test naming that exact identifier (REQ-1 does not match REQ-10) or a gap row with an owner and reason. A gap is not coverage.
+- `checks/check-fail-first.sh`: each planted wrong implementation needs `failure_type:`, `test:` and `result: FAIL`, and every test must be named by one. It checks the records only and does not run anything.
+- `checks/check-suite-pass.sh`: each run record needs `spec_version`, `suite_version`, `implementation_version`, a `commit` (7 to 40 lowercase hex), a real `date` and `result: <clause> PASS|FAIL` lines for known clauses; a failing mandatory clause needs a defect row with an owner. The suite is not run.
+- `checks/check-interop.sh`: each record needs two different parties (`party_a`, `party_b`), a real `date`, `suite_version` and `exchange: <id> a=PASS|FAIL b=PASS|FAIL` lines. The exchanges themselves are not verified.
 - `.github/workflows/checks.yml`: runs every script in `checks/` on push.
 
 ## The Pauhu Menu
