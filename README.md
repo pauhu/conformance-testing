@@ -24,12 +24,12 @@ Empty templates and checks for the files the method names. Each check prints PAS
 - `runs/`: one run record per execution (versions, commit, date, results).
 - `interop/`: one record per interoperability event (parties, date, suite version, results).
 - `defects.tsv`: failing mandatory clauses, with owner and status.
-- `gaps.tsv`: clauses with no test, with owner and reason.
+- `gaps.tsv`: tab separated, header `type identifier owner approver reason`. Type `gap` is an ordinary unresolved coverage gap (owner and reason); type `exclusion` is an approved exclusion of a mandatory clause from run results and needs an approver and a reason.
 - `published/`: the published results, each with its three versions and commit.
 - `checks/check-clauses.sh`: each clause row needs a unique identifier, a level from the allowed set, a keyword from the allowed set (or blank), a classification reason and a specification version. No rows: SKIP.
 - `checks/check-clause-test-map.sh`: each test names its test and exactly one `clause:` that exists in clauses.tsv; each mandatory clause needs a test naming that exact identifier (REQ-1 does not match REQ-10) or a gap row with an owner and reason. A gap is not coverage.
 - `checks/check-fail-first.sh`: each planted wrong implementation needs `failure_type:`, `test:` and `result: FAIL`, and every test must be named by one. It checks the records only and does not run anything.
-- `checks/check-suite-pass.sh`: each run record needs `spec_version`, `suite_version`, `implementation_version`, a `commit` (7 to 40 lowercase hex), a real `date` and `result: <clause> PASS|FAIL` lines for known clauses; every mandatory clause in clauses.tsv needs a result row or a documented exclusion in gaps.tsv (identifier, owner, reason), otherwise it fails; a failing mandatory clause needs a defect row with an owner. The suite is not run.
+- `checks/check-suite-pass.sh`: each run record needs `spec_version`, `suite_version`, `implementation_version`, a `commit` (7 to 40 lowercase hex), a real `date` and `result: <clause> PASS|FAIL` lines for known clauses; every mandatory clause in clauses.tsv needs a result row or a gaps.tsv row of type `exclusion` (identifier, approver, reason all filled), otherwise it fails; an ordinary `gap` row does not exempt a mandatory clause and fails this check; a failing mandatory clause needs a defect row with an owner. The suite is not run.
 - `checks/check-interop.sh`: each record needs two different parties (`party_a`, `party_b`), a real `date`, `suite_version` and `exchange: <id> a=PASS|FAIL b=PASS|FAIL` lines. The exchanges themselves are not verified.
 - `.github/workflows/checks.yml`: runs every script in `checks/` on push.
 
