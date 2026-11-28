@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Pauhu Ltd
 # Checks run records: spec_version, suite_version, implementation_version, commit (7 to 40 lowercase hex), a real date and result lines; a failing mandatory clause needs a defect row with an owner. It does not run the suite and is not a conformance claim.
-# Every mandatory clause in clauses.tsv needs a result row in each run record, or an exclusion row in gaps.tsv (type column "exclusion" plus identifier, approver and reason all filled); otherwise the check fails. Rows of type "gap" (ordinary unresolved coverage gaps) never exempt a mandatory clause.
+# Every mandatory clause in clauses.tsv needs a result row in each run record, or an exclusion row in gaps.tsv (type column "exclusion" plus identifier, approver and reason all filled); otherwise the check fails. Rows of type "gap" (ordinary unresolved coverage gaps) never exempt a mandatory clause. The approver field is checked only to be filled in; the script does not check that the approver had authority.
 # runs/ record lines: spec_version:, suite_version:, implementation_version:, commit:, date: YYYY-MM-DD, and one or more
 #   result: <clause identifier> PASS|FAIL
 . "$(dirname "$0")/lib/common.sh"
